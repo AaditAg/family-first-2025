@@ -27,10 +27,10 @@ export default function Index() {
 
   const handlePhotoClick = (photoId: string) => {
     setHighlightedPhotoId(photoId);
-    // Reset highlight after 1 second
+    // Reset highlight after 1.5 seconds (500ms scroll + 1000ms highlight)
     setTimeout(() => {
       setHighlightedPhotoId(null);
-    }, 1000);
+    }, 1500);
   };
 
   useEffect(() => {
@@ -157,7 +157,7 @@ export default function Index() {
           </div>
         )}
         
-        <PhotoGrid isAdmin={isAdmin} highlightedPhotoId={highlightedPhotoId} />
+        <PhotoGrid isAdmin={isAdmin} highlightedPhotoId={highlightedPhotoId} isMainPage={true} />
       </main>
     </div>
   );

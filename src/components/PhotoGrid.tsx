@@ -14,9 +14,10 @@ interface PhotoGridProps {
   familySlug?: string;
   isAdmin: boolean;
   highlightedPhotoId?: string | null;
+  isMainPage?: boolean;
 }
 
-export default function PhotoGrid({ familySlug, isAdmin, highlightedPhotoId }: PhotoGridProps) {
+export default function PhotoGrid({ familySlug, isAdmin, highlightedPhotoId, isMainPage = false }: PhotoGridProps) {
   const [photos, setPhotos] = useState<Photo[]>([]);
 
   useEffect(() => {
@@ -24,10 +25,10 @@ export default function PhotoGrid({ familySlug, isAdmin, highlightedPhotoId }: P
       const element = document.getElementById(`photo-${highlightedPhotoId}`);
       if (element) {
         element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        // Remove highlight after 1 second
+        // Wait for scroll to complete before highlighting (500ms delay)
         setTimeout(() => {
-          // This will be handled by the parent component resetting highlightedPhotoId
-        }, 1000);
+          element.classList.add('highlight-flash');
+        }, 500);
       }
     }
   }, [highlightedPhotoId]);
@@ -100,7 +101,7 @@ export default function PhotoGrid({ familySlug, isAdmin, highlightedPhotoId }: P
   };
 
   return (
-    <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4">
+    <div className={`gap-4 space-y-4 ${isMainPage ? 'columns-2 sm:columns-3 lg:columns-4 xl:columns-5' : 'columns-1 sm:columns-2 lg:columns-3 xl:columns-4'}`}>
       {photos.map((photo) => (
           <PhotoCard
             key={photo.id}

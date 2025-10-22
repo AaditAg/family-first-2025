@@ -114,9 +114,7 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
     <>
       <Card 
         id={`photo-${photo.id}`}
-        className={`break-inside-avoid mb-4 transition-all duration-1000 ${
-          isHighlighted ? 'bg-muted/80' : ''
-        }`}
+        className="break-inside-avoid mb-4 transition-all duration-500 relative overflow-hidden group"
       >
         <CardContent className="p-0 relative">
           <img src={photo.image_url} alt={photo.title || ""} className="w-full h-auto" />
@@ -132,14 +130,23 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
               </Badge>
             )}
           </div>
+          
+          {/* Delete button overlay for admin */}
+          {isAdmin && (
+            <div 
+              className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-destructive/90 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer"
+              onClick={handleDelete}
+            >
+              <div className="flex items-center justify-center gap-2 py-3 text-white font-medium">
+                <Trash2 className="w-4 h-4" />
+                Delete Photo
+              </div>
+            </div>
+          )}
         </CardContent>
         <CardFooter className="flex-col gap-2">
           <p className="text-sm font-medium">{photo.title}</p>
-          {isAdmin ? (
-            <Button variant="destructive" size="sm" onClick={handleDelete} className="w-full">
-              <Trash2 className="mr-2 h-4 w-4" />Delete
-            </Button>
-          ) : familySlug && photo.family_slug === familySlug ? (
+          {isAdmin ? null : familySlug && photo.family_slug === familySlug ? (
             <>
               {!hasPrintRequest && showAddressInput && (
                 <Input
@@ -170,9 +177,19 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
                   <Trash2 className="mr-2 h-4 w-4" />Cancel Print Request
                 </Button>
               )}
-              <Button variant="destructive" size="sm" onClick={handleDelete} className="w-full">
-                <Trash2 className="mr-2 h-4 w-4" />Delete Photo
-              </Button>
+              
+              {/* Delete button overlay for families */}
+              <div className="relative w-full -mt-2">
+                <div 
+                  className="w-full bg-gradient-to-r from-destructive/90 to-destructive hover:from-destructive hover:to-destructive/90 transition-all duration-300 cursor-pointer rounded-md overflow-hidden"
+                  onClick={handleDelete}
+                >
+                  <div className="flex items-center justify-center gap-2 py-2 text-white font-medium">
+                    <Trash2 className="w-4 h-4" />
+                    Delete Photo
+                  </div>
+                </div>
+              </div>
             </>
           ) : null}
         </CardFooter>
