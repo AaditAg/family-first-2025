@@ -1,0 +1,126 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "./ui/card";
+import { Badge } from "./ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./ui/table";
+import { ScrollArea } from "./ui/scroll-area";
+
+interface PrintRequest {
+  id: string;
+  photo_id: string;
+  family_slug: string;
+  size: string;
+  quantity: number;
+  delivery_address: string;
+  status: string;
+  created_at: string;
+}
+
+export default function PrintRequestsView() {
+  const [requests, setRequests] = useState<PrintRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchPrintRequests();
+  }, []);
+
+  const fetchPrintRequests = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("print_requests")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (!error && data) {
+      setRequests(data);
+    }
+    setLoading(false);
+  };
+
+  const formatFamilyName = (slug: string) => {
+    return slug.split("-").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "pending":
+        return "bg-yellow-500/10 text-yellow-500 border-yellow-500/20";
+      case "processing":
+        return "bg-blue-500/10 text-blue-500 border-blue-500/20";
+      case "completed":
+        return "bg-green-500/10 text-green-500 border-green-500/20";
+      case "cancelled":
+        return "bg-red-500/10 text-red-500 border-red-500/20";
+      default:
+        return "";
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Print Requests</CardTitle>
+        <CardDescription>
+          View all print requests from families
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {loading ? (
+          <p className="text-center text-muted-foreground py-4">Loading...</p>
+        ) : requests.length === 0 ? (
+          <p className="text-center text-muted-foreground py-4">No print requests yet</p>
+        ) : (
+          <ScrollArea className="h-[400px]">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Family</TableHead>
+                  <TableHead>Size</TableHead>
+                  <TableHead>Quantity</TableHead>
+                  <TableHead>Delivery Address</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Date</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {requests.map((request) => (
+                  <TableRow key={request.id}>
+                    <TableCell className="font-medium">
+                      {formatFamilyName(request.family_slug)}
+                    </TableCell>
+                    <TableCell className="capitalize">{request.size}</TableCell>
+                    <TableCell>{request.quantity}</TableCell>
+                    <TableCell className="max-w-[200px] truncate">
+                      {request.delivery_address}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className={getStatusColor(request.status)}>
+                        {request.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {new Date(request.created_at).toLocaleDateString()}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </ScrollArea>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

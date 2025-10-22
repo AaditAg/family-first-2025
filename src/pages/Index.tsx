@@ -2,6 +2,7 @@ import { Camera, Shield } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PhotoGrid from "@/components/PhotoGrid";
+import PrintRequestsView from "@/components/PrintRequestsView";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -140,6 +141,13 @@ export default function Index() {
             ))}
           </div>
         </div>
+        
+        {isAdmin && (
+          <div className="mb-8">
+            <PrintRequestsView />
+          </div>
+        )}
+        
         <PhotoGrid isAdmin={isAdmin} />
       </main>
     </div>

@@ -17,10 +17,11 @@ interface PhotoGridProps {
 
 export default function PhotoGrid({ familySlug, isAdmin }: PhotoGridProps) {
   const [photos, setPhotos] = useState<Photo[]>([]);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     fetchPhotos();
-  }, [familySlug, isAdmin]);
+  }, [familySlug, isAdmin, refreshKey]);
 
   const fetchPhotos = async () => {
     let query = supabase.from("photos").select("*").order("created_at", { ascending: false });
@@ -32,6 +33,10 @@ export default function PhotoGrid({ familySlug, isAdmin }: PhotoGridProps) {
     setPhotos(data || []);
   };
 
+  const handlePhotoDeleted = () => {
+    setRefreshKey(prev => prev + 1);
+  };
+
   return (
     <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4">
       {photos.map((photo) => (
@@ -40,7 +45,7 @@ export default function PhotoGrid({ familySlug, isAdmin }: PhotoGridProps) {
           photo={photo}
           familySlug={familySlug}
           isAdmin={isAdmin}
-          onDelete={fetchPhotos}
+          onDelete={handlePhotoDeleted}
         />
       ))}
     </div>
