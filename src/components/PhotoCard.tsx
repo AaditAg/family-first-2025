@@ -159,17 +159,16 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
                   />
                 </div>
               )}
+              
+              {/* Request Print button - same style as other action buttons */}
               {!hasPrintRequest && (
-                <div className="px-3 pb-2">
-                  <Button 
-                    variant="default" 
-                    size="sm" 
-                    onClick={handleRequestPrint} 
-                    className="w-full rounded-none" 
-                    disabled={isSubmitting}
-                  >
+                <div 
+                  className="w-full bg-primary hover:bg-primary/90 transition-all duration-300 cursor-pointer border-b"
+                  onClick={handleRequestPrint}
+                >
+                  <div className="flex items-center justify-center gap-2 py-2 text-primary-foreground font-medium">
                     {showAddressInput ? "Submit Request" : "Request Print"}
-                  </Button>
+                  </div>
                 </div>
               )}
               
