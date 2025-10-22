@@ -74,7 +74,7 @@ export default function FamilyQRCodes() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col items-center gap-4">
-                <QRCodeSVG value={slug} size={180} />
+                <QRCodeSVG value={`${window.location.origin}/family/${slug}`} size={180} />
                 <Button variant="secondary" onClick={() => navigate(`/family/${slug}`)}>
                   Go to {label} uploads
                 </Button>
