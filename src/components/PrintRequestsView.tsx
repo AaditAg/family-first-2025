@@ -27,6 +27,10 @@ interface PrintRequest {
   delivery_address: string;
   status: string;
   created_at: string;
+  photos?: {
+    image_url: string;
+    title: string | null;
+  };
 }
 
 export default function PrintRequestsView() {
@@ -89,7 +93,7 @@ export default function PrintRequestsView() {
     setLoading(true);
     const { data, error } = await supabase
       .from("print_requests")
-      .select("*")
+      .select("*, photos(image_url, title)")
       .order("created_at", { ascending: false });
 
     if (!error && data) {
@@ -135,6 +139,7 @@ export default function PrintRequestsView() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead>Photo</TableHead>
                   <TableHead>Family</TableHead>
                   <TableHead>Size</TableHead>
                   <TableHead>Quantity</TableHead>
@@ -146,6 +151,19 @@ export default function PrintRequestsView() {
               <TableBody>
                 {requests.map((request) => (
                   <TableRow key={request.id}>
+                    <TableCell>
+                      {request.photos?.image_url ? (
+                        <img 
+                          src={request.photos.image_url} 
+                          alt={request.photos.title || "Photo"} 
+                          className="w-16 h-16 object-cover rounded"
+                        />
+                      ) : (
+                        <div className="w-16 h-16 bg-muted rounded flex items-center justify-center text-xs text-muted-foreground">
+                          No image
+                        </div>
+                      )}
+                    </TableCell>
                     <TableCell className="font-medium">
                       {formatFamilyName(request.family_slug)}
                     </TableCell>
