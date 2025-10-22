@@ -17,7 +17,7 @@ All colors MUST be HSL.
     --popover: 0 0% 100%;
     --popover-foreground: 20 20% 20%;
 
-    --primary: 14 88% 65%;
+    --primary: 340 82% 65%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 200 25% 88%;
@@ -34,7 +34,7 @@ All colors MUST be HSL.
 
     --border: 200 25% 88%;
     --input: 200 25% 88%;
-    --ring: 14 88% 65%;
+    --ring: 340 82% 65%;
 
     --radius: 1rem;
 
@@ -65,7 +65,7 @@ All colors MUST be HSL.
     --popover: 20 20% 15%;
     --popover-foreground: 30 50% 98%;
 
-    --primary: 14 88% 65%;
+    --primary: 340 82% 65%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 200 20% 25%;
@@ -82,7 +82,7 @@ All colors MUST be HSL.
 
     --border: 200 15% 25%;
     --input: 200 15% 25%;
-    --ring: 14 88% 65%;
+    --ring: 340 82% 65%;
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
