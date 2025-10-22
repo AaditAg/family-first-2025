@@ -144,7 +144,7 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
             </div>
           )}
         </CardContent>
-        <CardFooter className={`${isAdmin ? 'p-0' : 'p-0'} flex-col gap-0`}>
+        <CardFooter className="p-0 flex-col gap-0">
           {photo.title && !isAdmin && <p className="text-sm font-medium p-3 pb-2">{photo.title}</p>}
           {isAdmin ? null : familySlug && photo.family_slug === familySlug ? (
             <div className="w-full space-y-0">
@@ -159,8 +159,8 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
                   />
                 </div>
               )}
-              <div className="px-3 pb-2">
-                {!hasPrintRequest ? (
+              {!hasPrintRequest && (
+                <div className="px-3 pb-2">
                   <Button 
                     variant="default" 
                     size="sm" 
@@ -170,17 +170,21 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
                   >
                     {showAddressInput ? "Submit Request" : "Request Print"}
                   </Button>
-                ) : (
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={handleCancelPrintRequest} 
-                    className="w-full rounded-none"
-                  >
-                    <Trash2 className="mr-2 h-4 w-4" />Cancel Print Request
-                  </Button>
-                )}
-              </div>
+                </div>
+              )}
+              
+              {/* Cancel button for families - same style as delete */}
+              {hasPrintRequest && (
+                <div 
+                  className="w-full bg-muted hover:bg-muted/80 transition-all duration-300 cursor-pointer border-b"
+                  onClick={handleCancelPrintRequest}
+                >
+                  <div className="flex items-center justify-center gap-2 py-2 text-muted-foreground font-medium">
+                    <Trash2 className="w-4 h-4" />
+                    Cancel Print Request
+                  </div>
+                </div>
+              )}
               
               {/* Delete button for families */}
               <div 
