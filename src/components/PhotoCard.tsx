@@ -144,8 +144,8 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
             </div>
           )}
         </CardContent>
-        <CardFooter className="flex-col gap-2">
-          <p className="text-sm font-medium">{photo.title}</p>
+        <CardFooter className={`flex-col gap-2 ${isAdmin ? 'p-0' : ''}`}>
+          {photo.title && !isAdmin && <p className="text-sm font-medium">{photo.title}</p>}
           {isAdmin ? null : familySlug && photo.family_slug === familySlug ? (
             <>
               {!hasPrintRequest && showAddressInput && (
