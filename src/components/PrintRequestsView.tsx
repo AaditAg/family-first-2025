@@ -35,6 +35,54 @@ export default function PrintRequestsView() {
 
   useEffect(() => {
     fetchPrintRequests();
+
+    // Set up real-time subscription
+    const channel = supabase
+      .channel('print_requests_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'print_requests'
+        },
+        (payload) => {
+          setRequests((current) => [payload.new as PrintRequest, ...current]);
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'print_requests'
+        },
+        (payload) => {
+          setRequests((current) =>
+            current.map((req) =>
+              req.id === payload.new.id ? (payload.new as PrintRequest) : req
+            )
+          );
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'DELETE',
+          schema: 'public',
+          table: 'print_requests'
+        },
+        (payload) => {
+          setRequests((current) =>
+            current.filter((req) => req.id !== payload.old.id)
+          );
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const fetchPrintRequests = async () => {

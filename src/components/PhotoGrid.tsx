@@ -68,13 +68,12 @@ export default function PhotoGrid({ familySlug, isAdmin }: PhotoGridProps) {
   return (
     <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4">
       {photos.map((photo) => (
-        <PhotoCard
-          key={photo.id}
-          photo={photo}
-          familySlug={familySlug}
-          isAdmin={isAdmin}
-          onDelete={fetchPhotos}
-        />
+          <PhotoCard
+            key={photo.id}
+            photo={photo}
+            familySlug={familySlug}
+            isAdmin={isAdmin}
+          />
       ))}
     </div>
   );

@@ -11,10 +11,9 @@ interface PhotoCardProps {
   photo: { id: string; image_url: string; title: string | null; created_at: string; user_id?: string | null; family_slug?: string | null };
   familySlug?: string;
   isAdmin: boolean;
-  onDelete?: () => void;
 }
 
-export default function PhotoCard({ photo, familySlug, isAdmin, onDelete }: PhotoCardProps) {
+export default function PhotoCard({ photo, familySlug, isAdmin }: PhotoCardProps) {
   const [showPrintDialog, setShowPrintDialog] = useState(false);
   const [hasPrintRequest, setHasPrintRequest] = useState(false);
   const { toast } = useToast();
@@ -40,7 +39,6 @@ export default function PhotoCard({ photo, familySlug, isAdmin, onDelete }: Phot
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {
       toast({ title: "Success", description: "Photo deleted" });
-      onDelete?.();
     }
   };
 
