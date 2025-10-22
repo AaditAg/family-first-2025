@@ -133,6 +133,9 @@ export default function PhotoCard({ photo, familySlug, isAdmin }: PhotoCardProps
               >
                 {hasPrintRequest ? "Print Already Requested" : showAddressInput ? "Submit Request" : "Request Print"}
               </Button>
+              <Button variant="destructive" size="sm" onClick={handleDelete} className="w-full">
+                <Trash2 className="mr-2 h-4 w-4" />Delete Photo
+              </Button>
             </>
           ) : null}
         </CardFooter>
