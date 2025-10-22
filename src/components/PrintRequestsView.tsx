@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 import {
   Card,
   CardContent,
@@ -8,6 +9,8 @@ import {
   CardTitle,
 } from "./ui/card";
 import { Badge } from "./ui/badge";
+import { Button } from "./ui/button";
+import { Trash2 } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -40,6 +43,7 @@ interface PrintRequestsViewProps {
 export default function PrintRequestsView({ onPhotoClick }: PrintRequestsViewProps) {
   const [requests, setRequests] = useState<PrintRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     fetchPrintRequests();
@@ -125,6 +129,21 @@ export default function PrintRequestsView({ onPhotoClick }: PrintRequestsViewPro
     }
   };
 
+  const handleDeleteRequest = async (requestId: string, event: React.MouseEvent) => {
+    event.stopPropagation();
+    
+    const { error } = await supabase
+      .from("print_requests")
+      .delete()
+      .eq("id", requestId);
+
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Success", description: "Print request cancelled" });
+    }
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -150,23 +169,23 @@ export default function PrintRequestsView({ onPhotoClick }: PrintRequestsViewPro
                   <TableHead>Delivery Address</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Date</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {requests.map((request) => (
-                  <TableRow key={request.id}>
+                  <TableRow 
+                    key={request.id}
+                    onClick={() => onPhotoClick?.(request.photo_id)}
+                    className="cursor-pointer hover:bg-muted/50 transition-colors"
+                  >
                     <TableCell>
                       {request.photos?.image_url ? (
-                        <button
-                          onClick={() => onPhotoClick?.(request.photo_id)}
-                          className="hover:opacity-80 transition-opacity cursor-pointer"
-                        >
-                          <img 
-                            src={request.photos.image_url} 
-                            alt={request.photos.title || "Photo"} 
-                            className="w-16 h-16 object-cover rounded"
-                          />
-                        </button>
+                        <img 
+                          src={request.photos.image_url} 
+                          alt={request.photos.title || "Photo"} 
+                          className="w-16 h-16 object-cover rounded"
+                        />
                       ) : (
                         <div className="w-16 h-16 bg-muted rounded flex items-center justify-center text-xs text-muted-foreground">
                           No image
@@ -188,6 +207,15 @@ export default function PrintRequestsView({ onPhotoClick }: PrintRequestsViewPro
                     </TableCell>
                     <TableCell>
                       {new Date(request.created_at).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => handleDeleteRequest(request.id, e)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}

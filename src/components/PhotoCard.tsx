@@ -18,6 +18,7 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
   const [showAddressInput, setShowAddressInput] = useState(false);
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [hasPrintRequest, setHasPrintRequest] = useState(false);
+  const [printRequestId, setPrintRequestId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
@@ -41,6 +42,7 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
     
     const { data } = await query.maybeSingle();
     setHasPrintRequest(!!data);
+    setPrintRequestId(data?.id || null);
   };
 
   const handleDelete = async () => {
@@ -82,6 +84,24 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
       setHasPrintRequest(true);
       setShowAddressInput(false);
       setDeliveryAddress("");
+      checkPrintRequest();
+    }
+  };
+
+  const handleCancelPrintRequest = async () => {
+    if (!printRequestId) return;
+
+    const { error } = await supabase
+      .from("print_requests")
+      .delete()
+      .eq("id", printRequestId);
+
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Success", description: "Print request cancelled" });
+      setHasPrintRequest(false);
+      setPrintRequestId(null);
     }
   };
 
@@ -94,8 +114,8 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
     <>
       <Card 
         id={`photo-${photo.id}`}
-        className={`break-inside-avoid mb-4 transition-all duration-300 ${
-          isHighlighted ? 'ring-4 ring-primary shadow-2xl' : ''
+        className={`break-inside-avoid mb-4 transition-all duration-1000 ${
+          isHighlighted ? 'bg-muted/80' : ''
         }`}
       >
         <CardContent className="p-0 relative">
@@ -121,7 +141,7 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
             </Button>
           ) : familySlug && photo.family_slug === familySlug ? (
             <>
-              {showAddressInput && !hasPrintRequest && (
+              {!hasPrintRequest && showAddressInput && (
                 <Input
                   placeholder="Enter delivery address"
                   value={deliveryAddress}
@@ -130,15 +150,26 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
                   className="w-full"
                 />
               )}
-              <Button 
-                variant="default" 
-                size="sm" 
-                onClick={handleRequestPrint} 
-                className="w-full" 
-                disabled={hasPrintRequest || isSubmitting}
-              >
-                {hasPrintRequest ? "Print Already Requested" : showAddressInput ? "Submit Request" : "Request Print"}
-              </Button>
+              {!hasPrintRequest ? (
+                <Button 
+                  variant="default" 
+                  size="sm" 
+                  onClick={handleRequestPrint} 
+                  className="w-full" 
+                  disabled={isSubmitting}
+                >
+                  {showAddressInput ? "Submit Request" : "Request Print"}
+                </Button>
+              ) : (
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={handleCancelPrintRequest} 
+                  className="w-full"
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />Cancel Print Request
+                </Button>
+              )}
               <Button variant="destructive" size="sm" onClick={handleDelete} className="w-full">
                 <Trash2 className="mr-2 h-4 w-4" />Delete Photo
               </Button>

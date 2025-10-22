@@ -25,6 +25,14 @@ export default function Index() {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  const handlePhotoClick = (photoId: string) => {
+    setHighlightedPhotoId(photoId);
+    // Reset highlight after 1 second
+    setTimeout(() => {
+      setHighlightedPhotoId(null);
+    }, 1000);
+  };
+
   useEffect(() => {
     const adminStatus = localStorage.getItem("isAdmin");
     if (adminStatus === "true") {
@@ -145,7 +153,7 @@ export default function Index() {
         
         {isAdmin && (
           <div className="mb-8">
-            <PrintRequestsView onPhotoClick={setHighlightedPhotoId} />
+            <PrintRequestsView onPhotoClick={handlePhotoClick} />
           </div>
         )}
         

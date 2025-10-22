@@ -24,6 +24,10 @@ export default function PhotoGrid({ familySlug, isAdmin, highlightedPhotoId }: P
       const element = document.getElementById(`photo-${highlightedPhotoId}`);
       if (element) {
         element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        // Remove highlight after 1 second
+        setTimeout(() => {
+          // This will be handled by the parent component resetting highlightedPhotoId
+        }, 1000);
       }
     }
   }, [highlightedPhotoId]);
