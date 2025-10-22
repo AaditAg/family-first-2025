@@ -83,16 +83,7 @@ export default function Dashboard() {
             <CardHeader>
               <CardTitle>Upload progress</CardTitle>
               <CardDescription>
-                Keep adding photos until you reach {MAX_PHOTOS}. Need a shortcut to a
-                family page?{" "}
-                <button
-                  type="button"
-                  onClick={() => navigate("/qr")}
-                  className="underline text-primary font-medium hover:text-primary/80"
-                >
-                  View all QR codes
-                </button>
-                .
+                Keep adding photos until you reach {MAX_PHOTOS}.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
