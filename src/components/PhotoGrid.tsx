@@ -24,7 +24,10 @@ export default function PhotoGrid({ familySlug, isAdmin }: PhotoGridProps) {
 
   const fetchPhotos = async () => {
     let query = supabase.from("photos").select("*").order("created_at", { ascending: false });
-    if (familySlug && !isAdmin) query = query.eq("family_slug", familySlug);
+    // Always filter by family slug when provided, regardless of admin status
+    if (familySlug) {
+      query = query.eq("family_slug", familySlug);
+    }
     const { data } = await query;
     setPhotos(data || []);
   };
