@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardFooter } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
+import { Input } from "./ui/input";
 import { Trash2 } from "lucide-react";
-import PrintRequestDialog from "./PrintRequestDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -14,8 +14,10 @@ interface PhotoCardProps {
 }
 
 export default function PhotoCard({ photo, familySlug, isAdmin }: PhotoCardProps) {
-  const [showPrintDialog, setShowPrintDialog] = useState(false);
+  const [showAddressInput, setShowAddressInput] = useState(false);
+  const [deliveryAddress, setDeliveryAddress] = useState("");
   const [hasPrintRequest, setHasPrintRequest] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -49,6 +51,39 @@ export default function PhotoCard({ photo, familySlug, isAdmin }: PhotoCardProps
     }
   };
 
+  const handleRequestPrint = async () => {
+    if (!showAddressInput) {
+      setShowAddressInput(true);
+      return;
+    }
+
+    if (!deliveryAddress.trim()) {
+      toast({ title: "Error", description: "Please enter a delivery address", variant: "destructive" });
+      return;
+    }
+
+    setIsSubmitting(true);
+    const { error } = await supabase.from("print_requests").insert({
+      photo_id: photo.id,
+      family_slug: familySlug,
+      delivery_address: deliveryAddress.trim(),
+      size: "standard",
+      quantity: 1,
+      status: "pending"
+    });
+
+    setIsSubmitting(false);
+
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Success", description: "Print request submitted" });
+      setHasPrintRequest(true);
+      setShowAddressInput(false);
+      setDeliveryAddress("");
+    }
+  };
+
   const formatFamilyName = (slug: string | null) => {
     if (!slug) return "Unknown Family";
     return slug.split("-").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
@@ -75,23 +110,33 @@ export default function PhotoCard({ photo, familySlug, isAdmin }: PhotoCardProps
         <CardFooter className="flex-col gap-2">
           <p className="text-sm font-medium">{photo.title}</p>
           {isAdmin ? (
-            <Button variant="destructive" size="sm" onClick={handleDelete} className="w-full"><Trash2 className="mr-2 h-4 w-4" />Delete</Button>
-          ) : familySlug && photo.family_slug === familySlug ? (
-            <Button variant="default" size="sm" onClick={() => setShowPrintDialog(true)} className="w-full" disabled={hasPrintRequest}>
-              {hasPrintRequest ? "Print Already Requested" : "Request Print"}
+            <Button variant="destructive" size="sm" onClick={handleDelete} className="w-full">
+              <Trash2 className="mr-2 h-4 w-4" />Delete
             </Button>
+          ) : familySlug && photo.family_slug === familySlug ? (
+            <>
+              {showAddressInput && !hasPrintRequest && (
+                <Input
+                  placeholder="Enter delivery address"
+                  value={deliveryAddress}
+                  onChange={(e) => setDeliveryAddress(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleRequestPrint()}
+                  className="w-full"
+                />
+              )}
+              <Button 
+                variant="default" 
+                size="sm" 
+                onClick={handleRequestPrint} 
+                className="w-full" 
+                disabled={hasPrintRequest || isSubmitting}
+              >
+                {hasPrintRequest ? "Print Already Requested" : showAddressInput ? "Submit Request" : "Request Print"}
+              </Button>
+            </>
           ) : null}
         </CardFooter>
       </Card>
-      <PrintRequestDialog
-        photo={photo}
-        familySlug={familySlug}
-        open={showPrintDialog}
-        onOpenChange={(open) => {
-          setShowPrintDialog(open);
-          if (!open) checkPrintRequest();
-        }}
-      />
     </>
   );
 }
