@@ -31,7 +31,7 @@ export default function Index() {
   }, []);
 
   const handleLogin = () => {
-    if (password === "adminpass") {
+    if (password === "teacher") {
       localStorage.setItem("isAdmin", "true");
       setIsAdmin(true);
       setShowLoginDialog(false);
