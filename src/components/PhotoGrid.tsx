@@ -32,23 +32,29 @@ export default function PhotoGrid({ familySlug, isAdmin }: PhotoGridProps) {
           table: 'photos'
         },
         (payload) => {
+          console.log('Received photo event:', payload.eventType, payload);
           if (payload.eventType === 'INSERT') {
             const newPhoto = payload.new as Photo;
             // Only add if it matches the current filter
             if (!familySlug || newPhoto.family_slug === familySlug) {
+              console.log('Adding new photo:', newPhoto.id);
               setPhotos(prev => [newPhoto, ...prev]);
             }
           } else if (payload.eventType === 'DELETE') {
+            console.log('Deleting photo with id:', payload.old.id);
             setPhotos(prev => prev.filter(photo => photo.id !== payload.old.id));
           } else if (payload.eventType === 'UPDATE') {
             const updatedPhoto = payload.new as Photo;
+            console.log('Updating photo:', updatedPhoto.id);
             setPhotos(prev => prev.map(photo => 
               photo.id === updatedPhoto.id ? updatedPhoto : photo
             ));
           }
         }
       )
-      .subscribe();
+      .subscribe((status) => {
+        console.log('Photos subscription status:', status);
+      });
 
     return () => {
       supabase.removeChannel(channel);
