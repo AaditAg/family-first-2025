@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardFooter } from "./ui/card";
 import { Button } from "./ui/button";
+import { Badge } from "./ui/badge";
 import { Trash2 } from "lucide-react";
 import PrintRequestDialog from "./PrintRequestDialog";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,11 +44,21 @@ export default function PhotoCard({ photo, familySlug, isAdmin, onDelete }: Phot
     }
   };
 
+  const formatFamilyName = (slug: string | null) => {
+    if (!slug) return "Unknown Family";
+    return slug.split("-").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+  };
+
   return (
     <>
       <Card className="break-inside-avoid mb-4">
-        <CardContent className="p-0">
+        <CardContent className="p-0 relative">
           <img src={photo.image_url} alt={photo.title || ""} className="w-full h-auto" />
+          {photo.family_slug && (
+            <Badge className="absolute top-2 right-2 bg-primary/90 hover:bg-primary">
+              {formatFamilyName(photo.family_slug)}
+            </Badge>
+          )}
         </CardContent>
         <CardFooter className="flex-col gap-2">
           <p className="text-sm font-medium">{photo.title}</p>
