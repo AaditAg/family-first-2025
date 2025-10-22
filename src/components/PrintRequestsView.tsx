@@ -33,7 +33,11 @@ interface PrintRequest {
   };
 }
 
-export default function PrintRequestsView() {
+interface PrintRequestsViewProps {
+  onPhotoClick?: (photoId: string) => void;
+}
+
+export default function PrintRequestsView({ onPhotoClick }: PrintRequestsViewProps) {
   const [requests, setRequests] = useState<PrintRequest[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -153,11 +157,16 @@ export default function PrintRequestsView() {
                   <TableRow key={request.id}>
                     <TableCell>
                       {request.photos?.image_url ? (
-                        <img 
-                          src={request.photos.image_url} 
-                          alt={request.photos.title || "Photo"} 
-                          className="w-16 h-16 object-cover rounded"
-                        />
+                        <button
+                          onClick={() => onPhotoClick?.(request.photo_id)}
+                          className="hover:opacity-80 transition-opacity cursor-pointer"
+                        >
+                          <img 
+                            src={request.photos.image_url} 
+                            alt={request.photos.title || "Photo"} 
+                            className="w-16 h-16 object-cover rounded"
+                          />
+                        </button>
                       ) : (
                         <div className="w-16 h-16 bg-muted rounded flex items-center justify-center text-xs text-muted-foreground">
                           No image

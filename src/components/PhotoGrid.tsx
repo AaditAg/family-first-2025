@@ -13,10 +13,20 @@ interface Photo {
 interface PhotoGridProps {
   familySlug?: string;
   isAdmin: boolean;
+  highlightedPhotoId?: string | null;
 }
 
-export default function PhotoGrid({ familySlug, isAdmin }: PhotoGridProps) {
+export default function PhotoGrid({ familySlug, isAdmin, highlightedPhotoId }: PhotoGridProps) {
   const [photos, setPhotos] = useState<Photo[]>([]);
+
+  useEffect(() => {
+    if (highlightedPhotoId) {
+      const element = document.getElementById(`photo-${highlightedPhotoId}`);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  }, [highlightedPhotoId]);
 
   useEffect(() => {
     fetchPhotos();
@@ -93,6 +103,7 @@ export default function PhotoGrid({ familySlug, isAdmin }: PhotoGridProps) {
             photo={photo}
             familySlug={familySlug}
             isAdmin={isAdmin}
+            isHighlighted={photo.id === highlightedPhotoId}
           />
       ))}
     </div>

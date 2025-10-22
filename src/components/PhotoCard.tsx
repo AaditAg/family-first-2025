@@ -11,9 +11,10 @@ interface PhotoCardProps {
   photo: { id: string; image_url: string; title: string | null; created_at: string; user_id?: string | null; family_slug?: string | null };
   familySlug?: string;
   isAdmin: boolean;
+  isHighlighted?: boolean;
 }
 
-export default function PhotoCard({ photo, familySlug, isAdmin }: PhotoCardProps) {
+export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }: PhotoCardProps) {
   const [showAddressInput, setShowAddressInput] = useState(false);
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [hasPrintRequest, setHasPrintRequest] = useState(false);
@@ -91,7 +92,12 @@ export default function PhotoCard({ photo, familySlug, isAdmin }: PhotoCardProps
 
   return (
     <>
-      <Card className="break-inside-avoid mb-4">
+      <Card 
+        id={`photo-${photo.id}`}
+        className={`break-inside-avoid mb-4 transition-all duration-300 ${
+          isHighlighted ? 'ring-4 ring-primary shadow-2xl' : ''
+        }`}
+      >
         <CardContent className="p-0 relative">
           <img src={photo.image_url} alt={photo.title || ""} className="w-full h-auto" />
           <div className="absolute top-2 right-2 flex flex-col gap-2">

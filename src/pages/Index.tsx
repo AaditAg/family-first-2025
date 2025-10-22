@@ -21,6 +21,7 @@ export default function Index() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [showLoginDialog, setShowLoginDialog] = useState(false);
   const [password, setPassword] = useState("");
+  const [highlightedPhotoId, setHighlightedPhotoId] = useState<string | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -144,11 +145,11 @@ export default function Index() {
         
         {isAdmin && (
           <div className="mb-8">
-            <PrintRequestsView />
+            <PrintRequestsView onPhotoClick={setHighlightedPhotoId} />
           </div>
         )}
         
-        <PhotoGrid isAdmin={isAdmin} />
+        <PhotoGrid isAdmin={isAdmin} highlightedPhotoId={highlightedPhotoId} />
       </main>
     </div>
   );
