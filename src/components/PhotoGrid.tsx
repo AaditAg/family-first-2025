@@ -17,11 +17,43 @@ interface PhotoGridProps {
 
 export default function PhotoGrid({ familySlug, isAdmin }: PhotoGridProps) {
   const [photos, setPhotos] = useState<Photo[]>([]);
-  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     fetchPhotos();
-  }, [familySlug, isAdmin, refreshKey]);
+
+    // Set up realtime subscription
+    const channel = supabase
+      .channel('photos-changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'photos'
+        },
+        (payload) => {
+          if (payload.eventType === 'INSERT') {
+            const newPhoto = payload.new as Photo;
+            // Only add if it matches the current filter
+            if (!familySlug || newPhoto.family_slug === familySlug) {
+              setPhotos(prev => [newPhoto, ...prev]);
+            }
+          } else if (payload.eventType === 'DELETE') {
+            setPhotos(prev => prev.filter(photo => photo.id !== payload.old.id));
+          } else if (payload.eventType === 'UPDATE') {
+            const updatedPhoto = payload.new as Photo;
+            setPhotos(prev => prev.map(photo => 
+              photo.id === updatedPhoto.id ? updatedPhoto : photo
+            ));
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [familySlug, isAdmin]);
 
   const fetchPhotos = async () => {
     let query = supabase.from("photos").select("*").order("created_at", { ascending: false });
@@ -33,10 +65,6 @@ export default function PhotoGrid({ familySlug, isAdmin }: PhotoGridProps) {
     setPhotos(data || []);
   };
 
-  const handlePhotoDeleted = () => {
-    setRefreshKey(prev => prev + 1);
-  };
-
   return (
     <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4">
       {photos.map((photo) => (
@@ -45,7 +73,7 @@ export default function PhotoGrid({ familySlug, isAdmin }: PhotoGridProps) {
           photo={photo}
           familySlug={familySlug}
           isAdmin={isAdmin}
-          onDelete={handlePhotoDeleted}
+          onDelete={fetchPhotos}
         />
       ))}
     </div>
