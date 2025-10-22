@@ -144,39 +144,43 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
             </div>
           )}
         </CardContent>
-        <CardFooter className={`${isAdmin ? 'p-0' : 'p-2 pt-0'} flex-col gap-2`}>
-          {photo.title && !isAdmin && <p className="text-sm font-medium px-2">{photo.title}</p>}
+        <CardFooter className={`${isAdmin ? 'p-0' : 'p-0'} flex-col gap-0`}>
+          {photo.title && !isAdmin && <p className="text-sm font-medium p-3 pb-2">{photo.title}</p>}
           {isAdmin ? null : familySlug && photo.family_slug === familySlug ? (
-            <>
+            <div className="w-full space-y-0">
               {!hasPrintRequest && showAddressInput && (
-                <Input
-                  placeholder="Enter delivery address"
-                  value={deliveryAddress}
-                  onChange={(e) => setDeliveryAddress(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && handleRequestPrint()}
-                  className="w-full mx-2 rounded-none"
-                />
+                <div className="px-3 pb-2">
+                  <Input
+                    placeholder="Enter delivery address"
+                    value={deliveryAddress}
+                    onChange={(e) => setDeliveryAddress(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleRequestPrint()}
+                    className="w-full rounded-none"
+                  />
+                </div>
               )}
-              {!hasPrintRequest ? (
-                <Button 
-                  variant="default" 
-                  size="sm" 
-                  onClick={handleRequestPrint} 
-                  className="w-full mx-2 rounded-none" 
-                  disabled={isSubmitting}
-                >
-                  {showAddressInput ? "Submit Request" : "Request Print"}
-                </Button>
-              ) : (
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={handleCancelPrintRequest} 
-                  className="w-full mx-2 rounded-none"
-                >
-                  <Trash2 className="mr-2 h-4 w-4" />Cancel Print Request
-                </Button>
-              )}
+              <div className="px-3 pb-2">
+                {!hasPrintRequest ? (
+                  <Button 
+                    variant="default" 
+                    size="sm" 
+                    onClick={handleRequestPrint} 
+                    className="w-full rounded-none" 
+                    disabled={isSubmitting}
+                  >
+                    {showAddressInput ? "Submit Request" : "Request Print"}
+                  </Button>
+                ) : (
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={handleCancelPrintRequest} 
+                    className="w-full rounded-none"
+                  >
+                    <Trash2 className="mr-2 h-4 w-4" />Cancel Print Request
+                  </Button>
+                )}
+              </div>
               
               {/* Delete button for families */}
               <div 
@@ -188,7 +192,7 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
                   Delete Photo
                 </div>
               </div>
-            </>
+            </div>
           ) : null}
         </CardFooter>
       </Card>
