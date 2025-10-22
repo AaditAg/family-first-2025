@@ -114,30 +114,30 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
     <>
       <Card 
         id={`photo-${photo.id}`}
-        className="break-inside-avoid mb-4 transition-all duration-500 relative overflow-hidden group"
+        className="break-inside-avoid mb-4 transition-all duration-500 relative overflow-hidden group rounded-none"
       >
         <CardContent className="p-0 relative">
           <img src={photo.image_url} alt={photo.title || ""} className="w-full h-auto" />
           <div className="absolute top-2 right-2 flex flex-col gap-2">
             {photo.family_slug && (
-              <Badge className="bg-primary/90 hover:bg-primary">
+              <Badge className="bg-primary/90 hover:bg-primary rounded-none">
                 {formatFamilyName(photo.family_slug)}
               </Badge>
             )}
             {isAdmin && hasPrintRequest && (
-              <Badge className="bg-green-500/90 hover:bg-green-500">
+              <Badge className="bg-green-500/90 hover:bg-green-500 rounded-none">
                 Print Requested
               </Badge>
             )}
           </div>
           
-          {/* Delete button overlay for admin */}
+          {/* Delete button overlay for admin - always visible */}
           {isAdmin && (
             <div 
-              className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-destructive/90 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 cursor-pointer"
+              className="absolute bottom-0 left-0 right-0 bg-destructive cursor-pointer"
               onClick={handleDelete}
             >
-              <div className="flex items-center justify-center gap-2 py-3 text-white font-medium">
+              <div className="flex items-center justify-center gap-2 py-3 text-destructive-foreground font-medium">
                 <Trash2 className="w-4 h-4" />
                 Delete Photo
               </div>
@@ -181,10 +181,10 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
               {/* Delete button overlay for families */}
               <div className="relative w-full -mt-2">
                 <div 
-                  className="w-full bg-gradient-to-r from-destructive/90 to-destructive hover:from-destructive hover:to-destructive/90 transition-all duration-300 cursor-pointer rounded-md overflow-hidden"
+                  className="w-full bg-destructive hover:bg-destructive/90 transition-all duration-300 cursor-pointer overflow-hidden"
                   onClick={handleDelete}
                 >
-                  <div className="flex items-center justify-center gap-2 py-2 text-white font-medium">
+                  <div className="flex items-center justify-center gap-2 py-2 text-destructive-foreground font-medium">
                     <Trash2 className="w-4 h-4" />
                     Delete Photo
                   </div>
