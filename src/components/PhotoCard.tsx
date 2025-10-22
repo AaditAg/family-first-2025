@@ -144,8 +144,8 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
             </div>
           )}
         </CardContent>
-        <CardFooter className={`flex-col gap-2 ${isAdmin ? 'p-0' : ''}`}>
-          {photo.title && !isAdmin && <p className="text-sm font-medium">{photo.title}</p>}
+        <CardFooter className={`${isAdmin ? 'p-0' : 'p-2 pt-0'} flex-col gap-2`}>
+          {photo.title && !isAdmin && <p className="text-sm font-medium px-2">{photo.title}</p>}
           {isAdmin ? null : familySlug && photo.family_slug === familySlug ? (
             <>
               {!hasPrintRequest && showAddressInput && (
@@ -154,7 +154,7 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
                   value={deliveryAddress}
                   onChange={(e) => setDeliveryAddress(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleRequestPrint()}
-                  className="w-full"
+                  className="w-full mx-2 rounded-none"
                 />
               )}
               {!hasPrintRequest ? (
@@ -162,7 +162,7 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
                   variant="default" 
                   size="sm" 
                   onClick={handleRequestPrint} 
-                  className="w-full" 
+                  className="w-full mx-2 rounded-none" 
                   disabled={isSubmitting}
                 >
                   {showAddressInput ? "Submit Request" : "Request Print"}
@@ -172,22 +172,20 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
                   variant="outline" 
                   size="sm" 
                   onClick={handleCancelPrintRequest} 
-                  className="w-full"
+                  className="w-full mx-2 rounded-none"
                 >
                   <Trash2 className="mr-2 h-4 w-4" />Cancel Print Request
                 </Button>
               )}
               
-              {/* Delete button overlay for families */}
-              <div className="relative w-full -mt-2">
-                <div 
-                  className="w-full bg-destructive hover:bg-destructive/90 transition-all duration-300 cursor-pointer overflow-hidden"
-                  onClick={handleDelete}
-                >
-                  <div className="flex items-center justify-center gap-2 py-2 text-destructive-foreground font-medium">
-                    <Trash2 className="w-4 h-4" />
-                    Delete Photo
-                  </div>
+              {/* Delete button for families */}
+              <div 
+                className="w-full bg-destructive hover:bg-destructive/90 transition-all duration-300 cursor-pointer"
+                onClick={handleDelete}
+              >
+                <div className="flex items-center justify-center gap-2 py-2 text-destructive-foreground font-medium">
+                  <Trash2 className="w-4 h-4" />
+                  Delete Photo
                 </div>
               </div>
             </>
