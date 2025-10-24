@@ -1,6 +1,5 @@
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { familySlugs } from "@/lib/families";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -11,23 +10,46 @@ import {
 } from "@/components/ui/card";
 import { Camera, ArrowLeft } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
-const toTitleCase = (slug: string) =>
-  slug
-    .split("-")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
+interface Family {
+  id: string;
+  name: string;
+  slug: string;
+  created_at: string;
+}
 
 export default function FamilyQRCodes() {
   const navigate = useNavigate();
-  const codes = useMemo(
-    () =>
-      familySlugs.map((slug) => ({
-        slug,
-        label: toTitleCase(slug),
-      })),
-    []
-  );
+  const { toast } = useToast();
+  const [families, setFamilies] = useState<Family[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchFamilies();
+  }, []);
+
+  const fetchFamilies = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("families")
+      .select("*")
+      .order("name", { ascending: true });
+
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to fetch families",
+        variant: "destructive",
+      });
+      setLoading(false);
+      return;
+    }
+
+    setFamilies(data || []);
+    setLoading(false);
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/10 via-background to-secondary/20">
@@ -41,7 +63,7 @@ export default function FamilyQRCodes() {
               <div>
                 <h1 className="text-3xl font-bold">Family QR Codes</h1>
                 <p className="text-sm text-muted-foreground">
-                  Scan or tap a QR to jump straight to your family&apos;s upload page.
+                  Print these QR codes for families to scan and upload photos
                 </p>
               </div>
             </div>
@@ -58,30 +80,37 @@ export default function FamilyQRCodes() {
           <CardHeader>
             <CardTitle>How it works</CardTitle>
             <CardDescription>
-              QR codes simply open the matching family gallery. Uploading no longer
-              requires verification—just visit your page and start adding photos.
+              Each QR code contains the family slug. Families scan their code to access their upload page.
+              Easy access for every family to upload their photos.
             </CardDescription>
           </CardHeader>
         </Card>
 
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {codes.map(({ slug, label }) => (
-            <Card key={slug} className="flex flex-col">
-              <CardHeader>
-                <CardTitle>{label}</CardTitle>
-                <CardDescription>
-                  QR value: <span className="font-medium">{slug}</span>
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-col items-center gap-4">
-                <QRCodeSVG value={`${window.location.origin}/family/${slug}`} size={180} />
-                <Button variant="secondary" onClick={() => navigate(`/family/${slug}`)}>
-                  Go to {label} uploads
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        {loading ? (
+          <div className="text-center py-8">Loading families...</div>
+        ) : families.length === 0 ? (
+          <div className="text-center py-8">
+            No families found. Create one in the admin panel.
+          </div>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {families.map((family) => (
+              <Card key={family.id} className="flex flex-col break-inside-avoid">
+                <CardHeader>
+                  <CardTitle>{family.name}</CardTitle>
+                  <CardDescription>Slug: {family.slug}</CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col items-center gap-4">
+                  <QRCodeSVG
+                    value={family.slug}
+                    size={256}
+                    className="border-4 border-background p-2"
+                  />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
       </main>
     </div>
   );

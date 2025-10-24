@@ -1,8 +1,10 @@
-import { Camera, Shield } from "lucide-react";
+import { Camera, Shield, Plus, QrCode, Trash2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PhotoGrid from "@/components/PhotoGrid";
+import PhotoUpload from "@/components/PhotoUpload";
 import PrintRequestsView from "@/components/PrintRequestsView";
+import QRScanner from "@/components/QRScanner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,22 +14,43 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { familySlugs } from "@/lib/families";
+import { supabase } from "@/integrations/supabase/client";
+import { QRCodeSVG } from "qrcode.react";
+
+interface Family {
+  id: string;
+  name: string;
+  slug: string;
+  created_at: string;
+}
 
 export default function Index() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [showLoginDialog, setShowLoginDialog] = useState(false);
   const [password, setPassword] = useState("");
   const [highlightedPhotoId, setHighlightedPhotoId] = useState<string | null>(null);
+  const [showScanner, setShowScanner] = useState(true);
+  const [selectedFamily, setSelectedFamily] = useState<Family | null>(null);
+  const [showCreateFamily, setShowCreateFamily] = useState(false);
+  const [newFamilyName, setNewFamilyName] = useState("");
+  const [showManageFamilies, setShowManageFamilies] = useState(false);
+  const [families, setFamilies] = useState<Family[]>([]);
+  const [createdFamilyQR, setCreatedFamilyQR] = useState<Family | null>(null);
   const navigate = useNavigate();
   const { toast } = useToast();
 
   const handlePhotoClick = (photoId: string) => {
     setHighlightedPhotoId(photoId);
-    // Reset highlight after 1.5 seconds (500ms scroll + 1000ms highlight)
     setTimeout(() => {
       setHighlightedPhotoId(null);
     }, 1500);
@@ -62,11 +85,133 @@ export default function Index() {
   const handleLogout = () => {
     localStorage.removeItem("isAdmin");
     setIsAdmin(false);
+    setShowScanner(true);
+    setSelectedFamily(null);
     toast({
       title: "Logged out",
       description: "You've been logged out",
     });
   };
+
+  const handleScanSuccess = async (decodedText: string) => {
+    // Look up family by slug
+    const { data: family, error } = await supabase
+      .from("families")
+      .select("*")
+      .eq("slug", decodedText)
+      .single();
+
+    if (error || !family) {
+      toast({
+        title: "Invalid QR Code",
+        description: "This QR code is not recognized. Please try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSelectedFamily(family);
+    setShowScanner(false);
+    toast({
+      title: "Family Found!",
+      description: `Welcome ${family.name}`,
+    });
+  };
+
+  const handleScanDifferent = () => {
+    setSelectedFamily(null);
+    setShowScanner(true);
+  };
+
+  const fetchFamilies = async () => {
+    const { data, error } = await supabase
+      .from("families")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to fetch families",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setFamilies(data || []);
+  };
+
+  const handleCreateFamily = async () => {
+    if (!newFamilyName.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter a family name",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const slug = newFamilyName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+
+    const { data, error } = await supabase
+      .from("families")
+      .insert({ name: newFamilyName, slug })
+      .select()
+      .single();
+
+    if (error) {
+      toast({
+        title: "Error",
+        description: error.message.includes("duplicate")
+          ? "A family with this name already exists"
+          : "Failed to create family",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    toast({
+      title: "Success",
+      description: `Created family: ${newFamilyName}`,
+    });
+
+    setNewFamilyName("");
+    setShowCreateFamily(false);
+    setCreatedFamilyQR(data);
+  };
+
+  const handleDeleteFamily = async (familyId: string, familyName: string) => {
+    if (!confirm(`Are you sure you want to delete ${familyName}? This will also delete all their photos and print requests.`)) {
+      return;
+    }
+
+    const { error } = await supabase.from("families").delete().eq("id", familyId);
+
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to delete family",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    toast({
+      title: "Success",
+      description: `Deleted family: ${familyName}`,
+    });
+
+    fetchFamilies();
+  };
+
+  useEffect(() => {
+    if (showManageFamilies) {
+      fetchFamilies();
+    }
+  }, [showManageFamilies]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/10 via-background to-secondary/20">
@@ -124,40 +269,172 @@ export default function Index() {
         </DialogContent>
       </Dialog>
 
-      <main className="container mx-auto px-4 py-8">
-        <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold mb-4">
-            Welcome to Family Snap Prints
-          </h2>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button
-              size="lg"
-              onClick={() => navigate("/qr")}
-            >
-              View All QR Codes
-            </Button>
-            {familySlugs.map((slug) => (
-              <Button
-                key={slug}
-                variant="outline"
-                size="lg"
-                onClick={() => navigate(`/family/${slug}`)}
-              >
-                {slug.replace(/-/g, " ").replace(/\b\w/g, (char) =>
-                  char.toUpperCase()
-                )}
-              </Button>
+      <Dialog open={showCreateFamily} onOpenChange={setShowCreateFamily}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create New Family</DialogTitle>
+            <DialogDescription>
+              Enter the family name to generate a unique QR code
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="familyName">Family Name</Label>
+              <Input
+                id="familyName"
+                value={newFamilyName}
+                onChange={(e) => setNewFamilyName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleCreateFamily()}
+                placeholder="Enter family name"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button onClick={handleCreateFamily}>Create Family</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!createdFamilyQR} onOpenChange={() => setCreatedFamilyQR(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Family Created Successfully!</DialogTitle>
+            <DialogDescription>
+              Here's the QR code for {createdFamilyQR?.name}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col items-center gap-4 py-4">
+            {createdFamilyQR && (
+              <>
+                <QRCodeSVG value={createdFamilyQR.slug} size={256} />
+                <p className="text-sm text-muted-foreground">
+                  Slug: {createdFamilyQR.slug}
+                </p>
+              </>
+            )}
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setCreatedFamilyQR(null)}>Close</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showManageFamilies} onOpenChange={setShowManageFamilies}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Manage Families</DialogTitle>
+            <DialogDescription>
+              View and manage all family QR codes
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
+            {families.map((family) => (
+              <Card key={family.id}>
+                <CardHeader>
+                  <CardTitle className="text-lg">{family.name}</CardTitle>
+                  <CardDescription>Slug: {family.slug}</CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col items-center gap-4">
+                  <QRCodeSVG value={family.slug} size={200} />
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => handleDeleteFamily(family.id, family.name)}
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Delete Family
+                  </Button>
+                </CardContent>
+              </Card>
             ))}
           </div>
-        </div>
-        
-        {isAdmin && (
-          <div className="mb-8">
+          <DialogFooter>
+            <Button onClick={() => setShowManageFamilies(false)}>Close</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <main className="container mx-auto px-4 py-8">
+        {isAdmin ? (
+          <div className="space-y-8">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold mb-4">Admin Panel</h2>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Button size="lg" onClick={() => setShowCreateFamily(true)}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Create New Family
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={() => setShowManageFamilies(true)}
+                >
+                  <QrCode className="mr-2 h-4 w-4" />
+                  Manage Families & QR Codes
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={() => navigate("/qr")}
+                >
+                  <QrCode className="mr-2 h-4 w-4" />
+                  View All QR Codes (Print)
+                </Button>
+              </div>
+            </div>
+
             <PrintRequestsView onPhotoClick={handlePhotoClick} />
+
+            <div>
+              <h3 className="text-xl font-bold mb-4">All Photos</h3>
+              <PhotoGrid
+                isAdmin={isAdmin}
+                highlightedPhotoId={highlightedPhotoId}
+                isMainPage={true}
+              />
+            </div>
           </div>
-        )}
-        
-        <PhotoGrid isAdmin={isAdmin} highlightedPhotoId={highlightedPhotoId} isMainPage={true} />
+        ) : showScanner ? (
+          <div className="max-w-2xl mx-auto">
+            <QRScanner
+              onScanSuccess={handleScanSuccess}
+              onClose={() => {}}
+            />
+          </div>
+        ) : selectedFamily ? (
+          <div className="max-w-4xl mx-auto space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>{selectedFamily.name}</CardTitle>
+                <CardDescription>
+                  Upload and view your family photos
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <PhotoUpload
+                  familySlug={selectedFamily.slug}
+                  onPhotoUploaded={() => {}}
+                />
+                <Button
+                  variant="outline"
+                  onClick={handleScanDifferent}
+                  className="w-full"
+                >
+                  Scan Different Family QR Code
+                </Button>
+              </CardContent>
+            </Card>
+
+            <div>
+              <h3 className="text-xl font-bold mb-4">Your Photos</h3>
+              <PhotoGrid
+                familySlug={selectedFamily.slug}
+                isAdmin={false}
+                isMainPage={false}
+              />
+            </div>
+          </div>
+        ) : null}
       </main>
     </div>
   );
