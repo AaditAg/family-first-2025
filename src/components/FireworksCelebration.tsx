@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { X } from "lucide-react";
+import { Button } from "./ui/button";
 import fireworksGif from "@/assets/fireworks.gif";
 
 interface FireworksCelebrationProps {
@@ -11,13 +13,8 @@ export default function FireworksCelebration({ show, onComplete }: FireworksCele
     console.log("FireworksCelebration - show:", show);
     if (show) {
       console.log("🎆 Fireworks celebration is now showing!");
-      const timer = setTimeout(() => {
-        console.log("Fireworks celebration completed");
-        onComplete();
-      }, 4000);
-      return () => clearTimeout(timer);
     }
-  }, [show, onComplete]);
+  }, [show]);
 
   if (!show) {
     console.log("FireworksCelebration component rendered but not showing (show=false)");
@@ -28,8 +25,16 @@ export default function FireworksCelebration({ show, onComplete }: FireworksCele
   console.log("Fireworks GIF path:", fireworksGif);
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 animate-fade-in pointer-events-auto">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 animate-fade-in">
       <div className="relative">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="absolute top-4 right-4 z-10 bg-black/50 hover:bg-black/70 text-white"
+          onClick={onComplete}
+        >
+          <X className="h-6 w-6" />
+        </Button>
         <img 
           src={fireworksGif} 
           alt="Fireworks celebration" 
@@ -40,11 +45,6 @@ export default function FireworksCelebration({ show, onComplete }: FireworksCele
             console.error("Attempted to load from:", fireworksGif);
           }}
         />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <h2 className="text-4xl md:text-6xl font-bold text-white text-center drop-shadow-2xl animate-scale-in">
-            🎉 All 12 Photos Complete! 🎉
-          </h2>
-        </div>
       </div>
     </div>
   );
