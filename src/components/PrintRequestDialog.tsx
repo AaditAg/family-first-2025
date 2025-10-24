@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 
 interface Photo {
@@ -42,12 +41,10 @@ export default function PrintRequestDialog({
 }: PrintRequestDialogProps) {
   const [size, setSize] = useState("standard");
   const [quantity, setQuantity] = useState("1");
-  const [address, setAddress] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const { toast } = useToast();
 
   const resetForm = () => {
-    setAddress("");
     setQuantity("1");
     setSize("standard");
   };
@@ -71,7 +68,6 @@ export default function PrintRequestDialog({
         family_slug: familySlug,
         size,
         quantity: parseInt(quantity, 10),
-        delivery_address: address,
         status: "pending",
       });
 
@@ -141,18 +137,6 @@ export default function PrintRequestDialog({
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
               required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="address">Delivery Address</Label>
-            <Textarea
-              id="address"
-              placeholder="Enter your complete delivery address"
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              required
-              rows={3}
             />
           </div>
 
