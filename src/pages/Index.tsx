@@ -46,6 +46,7 @@ export default function Index() {
   const [showManageFamilies, setShowManageFamilies] = useState(false);
   const [families, setFamilies] = useState<Family[]>([]);
   const [createdFamilyQR, setCreatedFamilyQR] = useState<Family | null>(null);
+  const [loadingFamily, setLoadingFamily] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -62,6 +63,15 @@ export default function Index() {
       setIsAdmin(true);
     }
   }, []);
+
+  useEffect(() => {
+    console.log('State changed:', {
+      isAdmin,
+      showScanner,
+      loadingFamily,
+      selectedFamily: selectedFamily?.name || null
+    });
+  }, [isAdmin, showScanner, loadingFamily, selectedFamily]);
 
   const handleLogin = () => {
     if (password === "teacher") {
@@ -94,7 +104,11 @@ export default function Index() {
   };
 
   const handleScanSuccess = async (decodedText: string) => {
+    console.log('=== QR SCAN START ===');
     console.log('QR Code scanned:', decodedText);
+    console.log('Current state:', { isAdmin, showScanner, selectedFamily });
+    
+    setLoadingFamily(true);
     
     // First try to find by ID (UUID format)
     let { data: family, error } = await supabase
@@ -121,6 +135,7 @@ export default function Index() {
 
     if (error) {
       console.error('Database error:', error);
+      setLoadingFamily(false);
       toast({
         title: "Database Error",
         description: error.message,
@@ -131,6 +146,7 @@ export default function Index() {
 
     if (!family) {
       console.error('Family not found for:', decodedText);
+      setLoadingFamily(false);
       toast({
         title: "Invalid QR Code",
         description: "This QR code is not recognized. Please try again or ask an admin to generate a new code.",
@@ -140,8 +156,16 @@ export default function Index() {
     }
 
     console.log('Family found:', family);
+    console.log('Setting selectedFamily and hiding scanner...');
+    
+    // Update both states together
     setSelectedFamily(family);
     setShowScanner(false);
+    setLoadingFamily(false);
+    
+    console.log('State updates called');
+    console.log('=== QR SCAN END ===');
+    
     toast({
       title: "Family Found!",
       description: `Welcome ${family.name}`,
@@ -424,6 +448,14 @@ export default function Index() {
               />
             </div>
           </div>
+        ) : loadingFamily ? (
+          <div className="max-w-2xl mx-auto">
+            <Card>
+              <CardContent className="py-12 text-center">
+                <p className="text-lg">Loading family information...</p>
+              </CardContent>
+            </Card>
+          </div>
         ) : showScanner ? (
           <div className="max-w-2xl mx-auto">
             <QRScanner
@@ -464,7 +496,26 @@ export default function Index() {
               />
             </div>
           </div>
-        ) : null}
+        ) : (
+          <div className="max-w-2xl mx-auto">
+            <Card>
+              <CardContent className="py-12 text-center">
+                <p className="text-lg text-muted-foreground">
+                  Something went wrong. Please refresh the page.
+                </p>
+                <Button 
+                  className="mt-4" 
+                  onClick={() => {
+                    setShowScanner(true);
+                    setSelectedFamily(null);
+                  }}
+                >
+                  Restart Scanner
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </main>
     </div>
   );
