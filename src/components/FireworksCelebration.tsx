@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import fireworksGif from "@/assets/fireworks.gif";
 
 interface FireworksCelebrationProps {
   show: boolean;
@@ -21,9 +22,9 @@ export default function FireworksCelebration({ show, onComplete }: FireworksCele
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 animate-fade-in">
       <div className="relative">
         <img 
-          src="/fireworks.gif" 
+          src={fireworksGif} 
           alt="Fireworks celebration" 
-          className="w-full max-w-2xl h-auto"
+          className="w-full max-w-2xl h-auto animate-scale-in"
         />
         <div className="absolute inset-0 flex items-center justify-center">
           <h2 className="text-4xl md:text-6xl font-bold text-white text-center drop-shadow-2xl animate-scale-in">
