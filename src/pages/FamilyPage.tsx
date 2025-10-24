@@ -113,7 +113,7 @@ export default function FamilyPage() {
               <div className="bg-primary/10 w-12 h-12 rounded-full flex items-center justify-center">
                 <Camera className="w-6 h-6 text-primary" />
               </div>
-              <h1 className="text-3xl font-bold">Family Snap Prints</h1>
+              <h1 className="text-3xl font-bold">Family First - Digital Passport</h1>
             </div>
           </div>
         </header>
@@ -137,7 +137,7 @@ export default function FamilyPage() {
               <div className="bg-primary/10 w-12 h-12 rounded-full flex items-center justify-center">
                 <Camera className="w-6 h-6 text-primary" />
               </div>
-              <h1 className="text-3xl font-bold">Family Snap Prints</h1>
+              <h1 className="text-3xl font-bold">Family First - Digital Passport</h1>
             </div>
           </div>
         </header>
@@ -165,10 +165,10 @@ export default function FamilyPage() {
             <div className="bg-primary/10 w-12 h-12 rounded-full flex items-center justify-center">
               <Camera className="w-6 h-6 text-primary" />
             </div>
-            <h1 className="text-3xl font-bold">Family Snap Prints</h1>
+            <h1 className="text-3xl font-bold">Family First - Digital Passport</h1>
           </div>
           <p className="text-center text-muted-foreground mt-2">
-            Share your family memories and request prints
+            Capture and share your family moments digitally
           </p>
         </div>
       </header>
