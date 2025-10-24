@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardFooter } from "./ui/card";
-import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
-import { Input } from "./ui/input";
 import { Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -15,8 +13,6 @@ interface PhotoCardProps {
 }
 
 export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }: PhotoCardProps) {
-  const [showAddressInput, setShowAddressInput] = useState(false);
-  const [deliveryAddress, setDeliveryAddress] = useState("");
   const [hasPrintRequest, setHasPrintRequest] = useState(false);
   const [printRequestId, setPrintRequestId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -55,21 +51,12 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
   };
 
   const handleRequestPrint = async () => {
-    if (!showAddressInput) {
-      setShowAddressInput(true);
-      return;
-    }
-
-    if (!deliveryAddress.trim()) {
-      toast({ title: "Error", description: "Please enter a delivery address", variant: "destructive" });
-      return;
-    }
+    if (isSubmitting) return;
 
     setIsSubmitting(true);
     const { error } = await supabase.from("print_requests").insert({
       photo_id: photo.id,
       family_slug: familySlug,
-      delivery_address: deliveryAddress.trim(),
       size: "standard",
       quantity: 1,
       status: "pending"
@@ -82,8 +69,6 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
     } else {
       toast({ title: "Success", description: "Print request submitted" });
       setHasPrintRequest(true);
-      setShowAddressInput(false);
-      setDeliveryAddress("");
       checkPrintRequest();
     }
   };
@@ -148,18 +133,6 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
           {photo.title && !isAdmin && <p className="text-sm font-medium p-3 pb-2">{photo.title}</p>}
           {isAdmin ? null : familySlug && photo.family_slug === familySlug ? (
             <div className="w-full space-y-0">
-              {!hasPrintRequest && showAddressInput && (
-                <div className="px-3 pb-2">
-                  <Input
-                    placeholder="Enter delivery address"
-                    value={deliveryAddress}
-                    onChange={(e) => setDeliveryAddress(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && handleRequestPrint()}
-                    className="w-full rounded-none"
-                  />
-                </div>
-              )}
-              
               {/* Request Print button - same style as other action buttons */}
               {!hasPrintRequest && (
                 <div 
@@ -167,7 +140,7 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
                   onClick={handleRequestPrint}
                 >
                   <div className="flex items-center justify-center gap-2 py-2 text-primary-foreground font-medium">
-                    {showAddressInput ? "Submit Request" : "Request Print"}
+                    {isSubmitting ? "Submitting..." : "Request Print"}
                   </div>
                 </div>
               )}
