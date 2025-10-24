@@ -113,7 +113,7 @@ export default function FamilyQRCodes() {
                 </CardHeader>
                 <CardContent className="flex flex-col items-center gap-4">
                   <QRCodeSVG
-                    value={family.id}
+                    value={`${window.location.origin}/family/${family.id}`}
                     size={256}
                     className="border-4 border-background p-2"
                     data-qr-id={family.id}

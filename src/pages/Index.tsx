@@ -360,7 +360,7 @@ export default function Index() {
           </DialogHeader>
           <div className="flex flex-col items-center gap-4 py-4">
             {createdFamilyQR && (
-              <QRCodeSVG value={createdFamilyQR.id} size={256} />
+              <QRCodeSVG value={`${window.location.origin}/family/${createdFamilyQR.id}`} size={256} />
             )}
           </div>
           <DialogFooter>
@@ -394,7 +394,7 @@ export default function Index() {
                   <CardTitle className="text-lg">{family.name}</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center gap-4">
-                  <QRCodeSVG value={family.id} size={200} data-qr-id={family.id} />
+                  <QRCodeSVG value={`${window.location.origin}/family/${family.id}`} size={200} data-qr-id={family.id} />
                   <div className="flex gap-2 w-full">
                     <Button
                       variant="outline"

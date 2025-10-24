@@ -21,6 +21,9 @@ export const exportSingleQRToPDF = (family: Family) => {
   pdf.setFontSize(16);
   pdf.text(family.name, 105, 35, { align: "center" });
 
+  // Generate QR code URL
+  const qrCodeUrl = `${window.location.origin}/family/${family.id}`;
+  
   // Get the QR code SVG element
   const qrElement = document.querySelector(`[data-qr-id="${family.id}"]`);
   if (qrElement) {
@@ -44,9 +47,13 @@ export const exportSingleQRToPDF = (family: Family) => {
       pdf.setFontSize(12);
       pdf.text("Instructions:", 20, 170);
       pdf.setFontSize(10);
-      pdf.text("1. Scan this QR code to access your family photo page", 25, 180);
+      pdf.text("1. Scan this QR code with your phone camera", 25, 180);
       pdf.text("2. Take or upload photos from your device", 25, 188);
       pdf.text("3. Request prints of your favorite photos", 25, 196);
+      
+      // Add URL at bottom
+      pdf.setFontSize(8);
+      pdf.text(`Direct link: ${qrCodeUrl}`, 105, 280, { align: "center" });
 
       // Save the PDF
       pdf.save(`${family.name.replace(/[^a-z0-9]/gi, "_")}_QR_Code.pdf`);
