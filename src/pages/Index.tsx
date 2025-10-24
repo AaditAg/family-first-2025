@@ -94,11 +94,11 @@ export default function Index() {
   };
 
   const handleScanSuccess = async (decodedText: string) => {
-    // Look up family by slug
+    // Look up family by id
     const { data: family, error } = await supabase
       .from("families")
       .select("*")
-      .eq("slug", decodedText)
+      .eq("id", decodedText)
       .single();
 
     if (error || !family) {
@@ -306,7 +306,7 @@ export default function Index() {
           <div className="flex flex-col items-center gap-4 py-4">
             {createdFamilyQR && (
               <>
-                <QRCodeSVG value={createdFamilyQR.slug} size={256} />
+                <QRCodeSVG value={createdFamilyQR.id} size={256} />
                 <p className="text-sm text-muted-foreground">
                   Slug: {createdFamilyQR.slug}
                 </p>
@@ -335,7 +335,7 @@ export default function Index() {
                   <CardDescription>Slug: {family.slug}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center gap-4">
-                  <QRCodeSVG value={family.slug} size={200} />
+                  <QRCodeSVG value={family.id} size={200} />
                   <Button
                     variant="destructive"
                     size="sm"
