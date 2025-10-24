@@ -83,7 +83,7 @@ export default function FamilyQRCodes() {
               <div className="flex-1">
                 <CardTitle>How it works</CardTitle>
                 <CardDescription>
-                  Each QR code contains the family slug. Families scan their code to access their page.
+                  Families scan their code to access their page.
                   Easy access for every family to take or upload their photos.
                 </CardDescription>
               </div>
@@ -110,7 +110,6 @@ export default function FamilyQRCodes() {
               <Card key={family.id} className="flex flex-col break-inside-avoid">
                 <CardHeader>
                   <CardTitle>{family.name}</CardTitle>
-                  <CardDescription>Slug: {family.slug}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center gap-4">
                   <QRCodeSVG

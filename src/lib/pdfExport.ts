@@ -21,10 +21,6 @@ export const exportSingleQRToPDF = (family: Family) => {
   pdf.setFontSize(16);
   pdf.text(family.name, 105, 35, { align: "center" });
 
-  // Add slug
-  pdf.setFontSize(10);
-  pdf.text(`Slug: ${family.slug}`, 105, 45, { align: "center" });
-
   // Get the QR code SVG element
   const qrElement = document.querySelector(`[data-qr-id="${family.id}"]`);
   if (qrElement) {
@@ -42,7 +38,7 @@ export const exportSingleQRToPDF = (family: Family) => {
       // Add QR code to PDF (centered)
       const qrSize = 100; // 100mm square
       const xPos = (210 - qrSize) / 2; // Center on A4 width (210mm)
-      pdf.addImage(imgData, "PNG", xPos, 55, qrSize, qrSize);
+      pdf.addImage(imgData, "PNG", xPos, 45, qrSize, qrSize);
 
       // Add instructions
       pdf.setFontSize(12);
@@ -134,16 +130,12 @@ export const exportAllQRsToPDF = async (families: Family[]) => {
     pdf.setFontSize(16);
     pdf.text(family.name, 105, yOffset, { align: "center" });
 
-    // Add slug
-    pdf.setFontSize(10);
-    pdf.text(`Slug: ${family.slug}`, 105, yOffset + 8, { align: "center" });
-
     // Add QR code image if loaded
     const imgData = images[index];
     if (imgData) {
       const qrSize = 80;
       const xPos = (210 - qrSize) / 2;
-      pdf.addImage(imgData, "PNG", xPos, yOffset + 15, qrSize, qrSize);
+      pdf.addImage(imgData, "PNG", xPos, yOffset + 10, qrSize, qrSize);
     }
   });
 
