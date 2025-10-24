@@ -157,7 +157,7 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted, o
           )}
         </CardContent>
         <CardFooter className="p-0 flex-col gap-0">
-          {photo.title && !isAdmin && <p className="text-sm font-medium p-3 pb-2">{photo.title}</p>}
+          {photo.title && <p className="text-sm font-medium p-3 pb-2">{photo.title}</p>}
           {isAdmin ? null : familySlug && photo.family_slug === familySlug ? (
             <div className="w-full space-y-0">
               {/* Request Print button - same style as other action buttons */}
