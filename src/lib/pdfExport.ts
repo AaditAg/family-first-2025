@@ -49,7 +49,7 @@ export const exportSingleQRToPDF = (family: Family) => {
       pdf.text("Instructions:", 20, 170);
       pdf.setFontSize(10);
       pdf.text("1. Scan this QR code to access your family photo page", 25, 180);
-      pdf.text("2. Upload photos from your device", 25, 188);
+      pdf.text("2. Take or upload photos from your device", 25, 188);
       pdf.text("3. Request prints of your favorite photos", 25, 196);
 
       // Save the PDF

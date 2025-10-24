@@ -492,7 +492,7 @@ export default function Index() {
               <CardHeader>
                 <CardTitle>{selectedFamily.name}</CardTitle>
                 <CardDescription>
-                  Upload and view your family photos
+                  Take or upload and view your family photos
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">

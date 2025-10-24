@@ -57,7 +57,7 @@ export default function PhotoUpload({ familySlug, onPhotoUploaded }: PhotoUpload
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Upload Photos</CardTitle>
+        <CardTitle>Take or Upload Photos</CardTitle>
         <CardDescription>Add images directly to your family gallery.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

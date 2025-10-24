@@ -70,7 +70,7 @@ export default function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
           <div>
             <CardTitle>Scan QR Code</CardTitle>
             <CardDescription>
-              Scan your QR code to verify and upload a photo
+              Scan your QR code to verify and take or upload a photo
             </CardDescription>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose}>

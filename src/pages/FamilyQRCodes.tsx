@@ -64,7 +64,7 @@ export default function FamilyQRCodes() {
               <div>
                 <h1 className="text-3xl font-bold">Family QR Codes</h1>
                 <p className="text-sm text-muted-foreground">
-                  Print these QR codes for families to scan and upload photos
+                  Print these QR codes for families to scan and take or upload photos
                 </p>
               </div>
             </div>
@@ -83,8 +83,8 @@ export default function FamilyQRCodes() {
               <div className="flex-1">
                 <CardTitle>How it works</CardTitle>
                 <CardDescription>
-                  Each QR code contains the family slug. Families scan their code to access their upload page.
-                  Easy access for every family to upload their photos.
+                  Each QR code contains the family slug. Families scan their code to access their page.
+                  Easy access for every family to take or upload their photos.
                 </CardDescription>
               </div>
               <Button
