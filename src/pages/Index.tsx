@@ -94,22 +94,52 @@ export default function Index() {
   };
 
   const handleScanSuccess = async (decodedText: string) => {
-    // Look up family by id
-    const { data: family, error } = await supabase
+    console.log('QR Code scanned:', decodedText);
+    
+    // First try to find by ID (UUID format)
+    let { data: family, error } = await supabase
       .from("families")
       .select("*")
       .eq("id", decodedText)
-      .single();
+      .maybeSingle();
 
-    if (error || !family) {
+    console.log('Lookup by ID result:', { family, error });
+
+    // If not found by ID, try by slug (backwards compatibility)
+    if (!family && !error) {
+      console.log('Trying lookup by slug...');
+      const result = await supabase
+        .from("families")
+        .select("*")
+        .eq("slug", decodedText)
+        .maybeSingle();
+      
+      family = result.data;
+      error = result.error;
+      console.log('Lookup by slug result:', { family, error });
+    }
+
+    if (error) {
+      console.error('Database error:', error);
       toast({
-        title: "Invalid QR Code",
-        description: "This QR code is not recognized. Please try again.",
+        title: "Database Error",
+        description: error.message,
         variant: "destructive",
       });
       return;
     }
 
+    if (!family) {
+      console.error('Family not found for:', decodedText);
+      toast({
+        title: "Invalid QR Code",
+        description: "This QR code is not recognized. Please try again or ask an admin to generate a new code.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    console.log('Family found:', family);
     setSelectedFamily(family);
     setShowScanner(false);
     toast({
