@@ -43,18 +43,23 @@ export default function PhotoUpload({ familySlug, onPhotoUploaded }: PhotoUpload
       if (insertError) throw insertError;
 
       // Check if this is the 12th photo for celebration
-      const { count } = await supabase
+      const { count, error: countError } = await supabase
         .from("photos")
         .select("*", { count: "exact", head: true })
         .eq("family_slug", familySlug);
 
+      console.log("Photo count after upload:", count);
+      console.log("Count error:", countError);
+
       if (count === 12) {
+        console.log("🎉 12 photos reached! Triggering fireworks...");
         setShowFireworks(true);
         toast({ 
           title: "🎉 Congratulations!", 
           description: "All 12 photos uploaded! Your gallery is complete!" 
         });
       } else {
+        console.log(`Photo ${count}/12 uploaded`);
         toast({ title: "Success!", description: "Photo uploaded successfully" });
       }
 
