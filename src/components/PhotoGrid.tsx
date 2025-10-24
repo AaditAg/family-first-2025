@@ -15,9 +15,10 @@ interface PhotoGridProps {
   isAdmin: boolean;
   highlightedPhotoId?: string | null;
   isMainPage?: boolean;
+  onPhotoClick?: (photo: { id: string; image_url: string; title: string | null }) => void;
 }
 
-export default function PhotoGrid({ familySlug, isAdmin, highlightedPhotoId, isMainPage = false }: PhotoGridProps) {
+export default function PhotoGrid({ familySlug, isAdmin, highlightedPhotoId, isMainPage = false, onPhotoClick }: PhotoGridProps) {
   const [photos, setPhotos] = useState<Photo[]>([]);
 
   useEffect(() => {
@@ -109,6 +110,7 @@ export default function PhotoGrid({ familySlug, isAdmin, highlightedPhotoId, isM
             familySlug={familySlug}
             isAdmin={isAdmin}
             isHighlighted={photo.id === highlightedPhotoId}
+            onPhotoClick={onPhotoClick}
           />
       ))}
     </div>

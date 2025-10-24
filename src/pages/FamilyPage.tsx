@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import PhotoGrid from "@/components/PhotoGrid";
 import PhotoUpload from "@/components/PhotoUpload";
+import PhotoPreviewDialog from "@/components/PhotoPreviewDialog";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -28,6 +29,8 @@ export default function FamilyPage() {
   const [family, setFamily] = useState<Family | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [selectedPhoto, setSelectedPhoto] = useState<{ id: string; image_url: string; title: string | null } | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
     const fetchFamily = async () => {
@@ -156,10 +159,20 @@ export default function FamilyPage() {
               familySlug={family.slug}
               isAdmin={false}
               isMainPage={false}
+              onPhotoClick={(photo) => {
+                setSelectedPhoto(photo);
+                setPreviewOpen(true);
+              }}
             />
           </div>
         </div>
       </main>
+
+      <PhotoPreviewDialog
+        photo={selectedPhoto}
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+      />
     </div>
   );
 }

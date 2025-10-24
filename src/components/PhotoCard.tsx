@@ -10,9 +10,10 @@ interface PhotoCardProps {
   familySlug?: string;
   isAdmin: boolean;
   isHighlighted?: boolean;
+  onPhotoClick?: (photo: { id: string; image_url: string; title: string | null }) => void;
 }
 
-export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }: PhotoCardProps) {
+export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted, onPhotoClick }: PhotoCardProps) {
   const [hasPrintRequest, setHasPrintRequest] = useState(false);
   const [printRequestId, setPrintRequestId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -123,7 +124,12 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
         className="break-inside-avoid mb-4 transition-all duration-500 relative overflow-hidden group rounded-none"
       >
         <CardContent className="p-0 relative">
-          <img src={photo.image_url} alt={photo.title || ""} className="w-full h-auto" />
+          <img 
+            src={photo.image_url} 
+            alt={photo.title || ""} 
+            className="w-full h-auto cursor-pointer"
+            onClick={() => onPhotoClick?.(photo)}
+          />
           <div className="absolute top-2 right-2 flex flex-col gap-2">
             {photo.family_slug && (
               <Badge className="bg-primary/90 hover:bg-primary rounded-none">
