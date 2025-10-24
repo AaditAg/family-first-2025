@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -29,6 +30,7 @@ export default function FamilyPage() {
   const [family, setFamily] = useState<Family | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [photoCount, setPhotoCount] = useState(0);
   const [selectedPhoto, setSelectedPhoto] = useState<{ id: string; image_url: string; title: string | null } | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
 
@@ -66,6 +68,41 @@ export default function FamilyPage() {
 
     fetchFamily();
   }, [id, toast]);
+
+  useEffect(() => {
+    if (!family) return;
+
+    const fetchPhotoCount = async () => {
+      const { count } = await supabase
+        .from("photos")
+        .select("*", { count: "exact", head: true })
+        .eq("family_slug", family.slug);
+      
+      setPhotoCount(count || 0);
+    };
+
+    fetchPhotoCount();
+
+    const channel = supabase
+      .channel("photo-count-changes")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "photos",
+          filter: `family_slug=eq.${family.slug}`,
+        },
+        () => {
+          fetchPhotoCount();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [family]);
 
   if (loading) {
     return (
@@ -146,6 +183,13 @@ export default function FamilyPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Photos uploaded</span>
+                  <span className="font-medium">{photoCount}/12</span>
+                </div>
+                <Progress value={(photoCount / 12) * 100} />
+              </div>
               <PhotoUpload
                 familySlug={family.slug}
                 onPhotoUploaded={() => {}}
