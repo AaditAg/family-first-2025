@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/
 import { useToast } from "@/hooks/use-toast";
 import { Camera, Upload } from "lucide-react";
 import PhotoUploadPreviewDialog from "./PhotoUploadPreviewDialog";
+import confetti from "canvas-confetti";
 
 interface PhotoUploadProps {
   familySlug: string;
@@ -40,7 +41,47 @@ export default function PhotoUpload({ familySlug, onPhotoUploaded }: PhotoUpload
       });
       if (insertError) throw insertError;
 
-      toast({ title: "Success!", description: "Photo uploaded successfully" });
+      // Check if this is the 12th photo for celebration
+      const { count } = await supabase
+        .from("photos")
+        .select("*", { count: "exact", head: true })
+        .eq("family_slug", familySlug);
+
+      if (count === 12) {
+        // Trigger celebration confetti
+        const duration = 3000;
+        const end = Date.now() + duration;
+
+        const frame = () => {
+          confetti({
+            particleCount: 5,
+            angle: 60,
+            spread: 55,
+            origin: { x: 0 },
+            colors: ["#FFD700", "#FF6B6B", "#4ECDC4", "#45B7D1", "#FFA07A"],
+          });
+          confetti({
+            particleCount: 5,
+            angle: 120,
+            spread: 55,
+            origin: { x: 1 },
+            colors: ["#FFD700", "#FF6B6B", "#4ECDC4", "#45B7D1", "#FFA07A"],
+          });
+
+          if (Date.now() < end) {
+            requestAnimationFrame(frame);
+          }
+        };
+        frame();
+
+        toast({ 
+          title: "🎉 Congratulations!", 
+          description: "All 12 photos uploaded! Your gallery is complete!" 
+        });
+      } else {
+        toast({ title: "Success!", description: "Photo uploaded successfully" });
+      }
+
       setPreviewOpen(false);
       setSelectedFile(null);
       if (previewUrl) {
