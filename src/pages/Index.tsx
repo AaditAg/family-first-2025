@@ -1,4 +1,4 @@
-import { Camera, Shield, Plus, QrCode, Trash2 } from "lucide-react";
+import { Camera, Shield, Plus, QrCode, Trash2, Download } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PhotoGrid from "@/components/PhotoGrid";
@@ -26,6 +26,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { QRCodeSVG } from "qrcode.react";
+import { exportSingleQRToPDF, exportAllQRsToPDF } from "@/lib/pdfExport";
 
 interface Family {
   id: string;
@@ -381,6 +382,16 @@ export default function Index() {
               View and manage all family QR codes
             </DialogDescription>
           </DialogHeader>
+          <div className="flex justify-end mb-4">
+            <Button
+              onClick={() => exportAllQRsToPDF(families)}
+              variant="outline"
+              disabled={families.length === 0}
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Export All to PDF
+            </Button>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
             {families.map((family) => (
               <Card key={family.id}>
@@ -389,15 +400,27 @@ export default function Index() {
                   <CardDescription>Slug: {family.slug}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center gap-4">
-                  <QRCodeSVG value={family.id} size={200} />
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => handleDeleteFamily(family.id, family.name)}
-                  >
-                    <Trash2 className="w-4 h-4 mr-2" />
-                    Delete Family
-                  </Button>
+                  <QRCodeSVG value={family.id} size={200} data-qr-id={family.id} />
+                  <div className="flex gap-2 w-full">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => exportSingleQRToPDF(family)}
+                      className="flex-1"
+                    >
+                      <Download className="w-4 h-4 mr-2" />
+                      Export PDF
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => handleDeleteFamily(family.id, family.name)}
+                      className="flex-1"
+                    >
+                      <Trash2 className="w-4 h-4 mr-2" />
+                      Delete
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))}

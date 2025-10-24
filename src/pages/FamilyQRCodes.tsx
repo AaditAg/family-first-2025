@@ -8,10 +8,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Camera, ArrowLeft } from "lucide-react";
+import { Camera, ArrowLeft, Download } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { exportSingleQRToPDF, exportAllQRsToPDF } from "@/lib/pdfExport";
 
 interface Family {
   id: string;
@@ -78,11 +79,22 @@ export default function FamilyQRCodes() {
       <main className="container mx-auto px-4 py-10 space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle>How it works</CardTitle>
-            <CardDescription>
-              Each QR code contains the family slug. Families scan their code to access their upload page.
-              Easy access for every family to upload their photos.
-            </CardDescription>
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex-1">
+                <CardTitle>How it works</CardTitle>
+                <CardDescription>
+                  Each QR code contains the family slug. Families scan their code to access their upload page.
+                  Easy access for every family to upload their photos.
+                </CardDescription>
+              </div>
+              <Button
+                onClick={() => exportAllQRsToPDF(families)}
+                disabled={families.length === 0}
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Export All to PDF
+              </Button>
+            </div>
           </CardHeader>
         </Card>
 
@@ -105,7 +117,16 @@ export default function FamilyQRCodes() {
                     value={family.id}
                     size={256}
                     className="border-4 border-background p-2"
+                    data-qr-id={family.id}
                   />
+                  <Button
+                    onClick={() => exportSingleQRToPDF(family)}
+                    variant="outline"
+                    className="w-full"
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    Export to PDF
+                  </Button>
                 </CardContent>
               </Card>
             ))}
