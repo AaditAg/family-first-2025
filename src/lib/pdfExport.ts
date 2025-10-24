@@ -60,15 +60,62 @@ export const exportSingleQRToPDF = (family: Family) => {
   }
 };
 
-export const exportAllQRsToPDF = (families: Family[]) => {
+export const exportAllQRsToPDF = async (families: Family[]) => {
+  if (families.length === 0) {
+    const pdf = new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: "a4",
+    });
+    pdf.text("No families found", 105, 105, { align: "center" });
+    pdf.save("All_Family_QR_Codes.pdf");
+    return;
+  }
+
   const pdf = new jsPDF({
     orientation: "portrait",
     unit: "mm",
     format: "a4",
   });
 
-  let currentPage = 0;
   const qrCodesPerPage = 2;
+
+  // Process all QR codes and wait for images to load
+  const processQRCode = (family: Family, index: number): Promise<string | null> => {
+    return new Promise((resolve) => {
+      const qrElement = document.querySelector(`[data-qr-id="${family.id}"]`);
+      if (!qrElement) {
+        resolve(null);
+        return;
+      }
+
+      const svgData = new XMLSerializer().serializeToString(qrElement);
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      const img = new Image();
+
+      img.onload = () => {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx?.drawImage(img, 0, 0);
+        const imgData = canvas.toDataURL("image/png");
+        resolve(imgData);
+      };
+
+      img.onerror = () => resolve(null);
+      img.src = "data:image/svg+xml;base64," + btoa(svgData);
+    });
+  };
+
+  // Load all QR codes
+  const imagePromises = families.map((family, index) => 
+    processQRCode(family, index)
+  );
+
+  const images = await Promise.all(imagePromises);
+
+  // Now add all content to PDF
+  let currentPage = 0;
 
   families.forEach((family, index) => {
     const pageIndex = Math.floor(index / qrCodesPerPage);
@@ -91,37 +138,15 @@ export const exportAllQRsToPDF = (families: Family[]) => {
     pdf.setFontSize(10);
     pdf.text(`Slug: ${family.slug}`, 105, yOffset + 8, { align: "center" });
 
-    // Get and add QR code
-    const qrElement = document.querySelector(`[data-qr-id="${family.id}"]`);
-    if (qrElement) {
-      const svgData = new XMLSerializer().serializeToString(qrElement);
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-      const img = new Image();
-
-      img.onload = () => {
-        canvas.width = img.width;
-        canvas.height = img.height;
-        ctx?.drawImage(img, 0, 0);
-        const imgData = canvas.toDataURL("image/png");
-
-        const qrSize = 80;
-        const xPos = (210 - qrSize) / 2;
-        pdf.addImage(imgData, "PNG", xPos, yOffset + 15, qrSize, qrSize);
-
-        // Save on last QR code
-        if (index === families.length - 1) {
-          pdf.save("All_Family_QR_Codes.pdf");
-        }
-      };
-
-      img.src = "data:image/svg+xml;base64," + btoa(svgData);
+    // Add QR code image if loaded
+    const imgData = images[index];
+    if (imgData) {
+      const qrSize = 80;
+      const xPos = (210 - qrSize) / 2;
+      pdf.addImage(imgData, "PNG", xPos, yOffset + 15, qrSize, qrSize);
     }
   });
 
-  // Fallback save if no QR codes found
-  if (families.length === 0) {
-    pdf.text("No families found", 105, 105, { align: "center" });
-    pdf.save("All_Family_QR_Codes.pdf");
-  }
+  // Save the PDF
+  pdf.save("All_Family_QR_Codes.pdf");
 };
