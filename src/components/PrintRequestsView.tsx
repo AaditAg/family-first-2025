@@ -27,7 +27,6 @@ interface PrintRequest {
   family_slug: string;
   size: string;
   quantity: number;
-  delivery_address: string;
   status: string;
   created_at: string;
   photos?: {
@@ -166,7 +165,6 @@ export default function PrintRequestsView({ onPhotoClick }: PrintRequestsViewPro
                   <TableHead>Family</TableHead>
                   <TableHead>Size</TableHead>
                   <TableHead>Quantity</TableHead>
-                  <TableHead>Delivery Address</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead>Actions</TableHead>
@@ -197,9 +195,6 @@ export default function PrintRequestsView({ onPhotoClick }: PrintRequestsViewPro
                     </TableCell>
                     <TableCell className="capitalize">{request.size}</TableCell>
                     <TableCell>{request.quantity}</TableCell>
-                    <TableCell className="max-w-[200px] truncate">
-                      {request.delivery_address}
-                    </TableCell>
                     <TableCell>
                       <Badge variant="outline" className={getStatusColor(request.status)}>
                         {request.status}
