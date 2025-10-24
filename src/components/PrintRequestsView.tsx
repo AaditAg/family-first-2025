@@ -57,8 +57,8 @@ export default function PrintRequestsView({ onPhotoClick }: PrintRequestsViewPro
           schema: 'public',
           table: 'print_requests'
         },
-        (payload) => {
-          setRequests((current) => [payload.new as PrintRequest, ...current]);
+        () => {
+          fetchPrintRequests();
         }
       )
       .on(
@@ -68,12 +68,8 @@ export default function PrintRequestsView({ onPhotoClick }: PrintRequestsViewPro
           schema: 'public',
           table: 'print_requests'
         },
-        (payload) => {
-          setRequests((current) =>
-            current.map((req) =>
-              req.id === payload.new.id ? (payload.new as PrintRequest) : req
-            )
-          );
+        () => {
+          fetchPrintRequests();
         }
       )
       .on(

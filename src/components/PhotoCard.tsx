@@ -20,6 +20,27 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted }:
 
   useEffect(() => {
     checkPrintRequest();
+    
+    // Subscribe to print request changes for this photo
+    const channel = supabase
+      .channel(`print_requests_${photo.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'print_requests',
+          filter: `photo_id=eq.${photo.id}`
+        },
+        () => {
+          checkPrintRequest();
+        }
+      )
+      .subscribe();
+    
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [familySlug, photo.id, isAdmin]);
 
   const checkPrintRequest = async () => {
