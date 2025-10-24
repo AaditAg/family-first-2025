@@ -12,18 +12,24 @@ interface QRScannerProps {
 export default function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
   const [scanning, setScanning] = useState(false);
   const scannerRef = useRef<Html5Qrcode | null>(null);
+  const hasStoppedRef = useRef(false);
   const qrCodeRegionId = "qr-reader";
 
   useEffect(() => {
     return () => {
-      if (scannerRef.current) {
-        scannerRef.current.stop().catch(console.error);
+      if (scannerRef.current && !hasStoppedRef.current) {
+        scannerRef.current.stop().catch((err) => {
+          if (!err.message?.includes('not running')) {
+            console.error('Scanner cleanup error:', err);
+          }
+        });
       }
     };
   }, []);
 
   const startScanning = async () => {
     try {
+      hasStoppedRef.current = false;
       const html5QrCode = new Html5Qrcode(qrCodeRegionId);
       scannerRef.current = html5QrCode;
 
@@ -34,9 +40,12 @@ export default function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
           qrbox: { width: 250, height: 250 },
         },
         (decodedText) => {
-          onScanSuccess(decodedText);
-          html5QrCode.stop();
+          if (hasStoppedRef.current) return;
+          
+          hasStoppedRef.current = true;
+          html5QrCode.stop().catch(console.error);
           setScanning(false);
+          onScanSuccess(decodedText);
         },
         undefined
       );
@@ -47,8 +56,9 @@ export default function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
   };
 
   const stopScanning = async () => {
-    if (scannerRef.current) {
-      await scannerRef.current.stop();
+    if (scannerRef.current && !hasStoppedRef.current) {
+      hasStoppedRef.current = true;
+      await scannerRef.current.stop().catch(console.error);
       setScanning(false);
     }
   };
