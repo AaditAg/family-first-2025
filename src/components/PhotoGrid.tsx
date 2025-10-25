@@ -16,10 +16,12 @@ interface PhotoGridProps {
   highlightedPhotoId?: string | null;
   isMainPage?: boolean;
   onPhotoClick?: (photo: { id: string; image_url: string; title: string | null }) => void;
+  showOnlyPrintRequested?: boolean;
 }
 
-export default function PhotoGrid({ familySlug, isAdmin, highlightedPhotoId, isMainPage = false, onPhotoClick }: PhotoGridProps) {
+export default function PhotoGrid({ familySlug, isAdmin, highlightedPhotoId, isMainPage = false, onPhotoClick, showOnlyPrintRequested = false }: PhotoGridProps) {
   const [photos, setPhotos] = useState<Photo[]>([]);
+  const [printRequestedPhotoIds, setPrintRequestedPhotoIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (highlightedPhotoId) {
@@ -36,6 +38,9 @@ export default function PhotoGrid({ familySlug, isAdmin, highlightedPhotoId, isM
 
   useEffect(() => {
     fetchPhotos();
+    if (showOnlyPrintRequested) {
+      fetchPrintRequestedPhotos();
+    }
 
     // Set up realtime subscription
     const channel = supabase
@@ -86,10 +91,29 @@ export default function PhotoGrid({ familySlug, isAdmin, highlightedPhotoId, isM
         console.log('Subscription status:', status);
       });
 
+    // Set up print requests subscription
+    const printRequestsChannel = supabase
+      .channel('public:print_requests')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'print_requests'
+        },
+        () => {
+          if (showOnlyPrintRequested) {
+            fetchPrintRequestedPhotos();
+          }
+        }
+      )
+      .subscribe();
+
     return () => {
       supabase.removeChannel(channel);
+      supabase.removeChannel(printRequestsChannel);
     };
-  }, [familySlug]);
+  }, [familySlug, showOnlyPrintRequested]);
 
   const fetchPhotos = async () => {
     let query = supabase.from("photos").select("*").order("created_at", { ascending: false });
@@ -101,9 +125,23 @@ export default function PhotoGrid({ familySlug, isAdmin, highlightedPhotoId, isM
     setPhotos(data || []);
   };
 
+  const fetchPrintRequestedPhotos = async () => {
+    const { data: printRequests } = await supabase
+      .from("print_requests")
+      .select("photo_id");
+    
+    if (printRequests) {
+      setPrintRequestedPhotoIds(new Set(printRequests.map(pr => pr.photo_id)));
+    }
+  };
+
+  const filteredPhotos = showOnlyPrintRequested 
+    ? photos.filter(photo => printRequestedPhotoIds.has(photo.id))
+    : photos;
+
   return (
     <div className={`gap-4 space-y-4 ${isMainPage ? 'columns-2 sm:columns-3 lg:columns-4 xl:columns-5' : 'columns-1 sm:columns-2 lg:columns-3 xl:columns-4'}`}>
-      {photos.map((photo) => (
+      {filteredPhotos.map((photo) => (
           <PhotoCard
             key={photo.id}
             photo={photo}

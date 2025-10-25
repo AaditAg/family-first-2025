@@ -1,4 +1,4 @@
-import { Camera, Shield, Plus, QrCode, Trash2, Download } from "lucide-react";
+import { Camera, Shield, Plus, QrCode, Trash2, Download, Filter } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PhotoGrid from "@/components/PhotoGrid";
@@ -48,6 +48,7 @@ export default function Index() {
   const [families, setFamilies] = useState<Family[]>([]);
   const [createdFamilyQR, setCreatedFamilyQR] = useState<Family | null>(null);
   const [loadingFamily, setLoadingFamily] = useState(false);
+  const [showOnlyPrintRequested, setShowOnlyPrintRequested] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -457,11 +458,22 @@ export default function Index() {
             <PrintRequestsView onPhotoClick={handlePhotoClick} />
 
             <div>
-              <h3 className="text-xl font-bold mb-4">All Photos</h3>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-bold">All Photos</h3>
+                <Button
+                  variant={showOnlyPrintRequested ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setShowOnlyPrintRequested(!showOnlyPrintRequested)}
+                >
+                  <Filter className="w-4 h-4 mr-2" />
+                  {showOnlyPrintRequested ? "Show All" : "Print Requested Only"}
+                </Button>
+              </div>
               <PhotoGrid
                 isAdmin={isAdmin}
                 highlightedPhotoId={highlightedPhotoId}
                 isMainPage={true}
+                showOnlyPrintRequested={showOnlyPrintRequested}
               />
             </div>
           </div>
