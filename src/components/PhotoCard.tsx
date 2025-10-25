@@ -125,7 +125,7 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted, o
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Print Photo - ${photo.title || formatFamilyName(photo.family_slug)}</title>
+          <title>Print Photo</title>
           <style>
             * { margin: 0; padding: 0; box-sizing: border-box; }
             body { 
@@ -139,30 +139,16 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted, o
               max-width: 100%;
               max-height: 100vh;
               display: flex;
-              flex-direction: column;
+              justify-content: center;
               align-items: center;
               padding: 20px;
             }
             img {
               max-width: 100%;
-              max-height: 90vh;
+              max-height: 100vh;
               height: auto;
               width: auto;
               object-fit: contain;
-            }
-            .photo-info {
-              margin-top: 20px;
-              text-align: center;
-              font-family: Arial, sans-serif;
-            }
-            .photo-title {
-              font-size: 18px;
-              font-weight: bold;
-              margin-bottom: 5px;
-            }
-            .photo-family {
-              font-size: 14px;
-              color: #666;
             }
             @media print {
               body { background: white; }
@@ -173,11 +159,7 @@ export default function PhotoCard({ photo, familySlug, isAdmin, isHighlighted, o
         </head>
         <body>
           <div class="print-container">
-            <img src="${photo.image_url}" alt="${photo.title || ''}" onload="window.print(); window.close();" />
-            <div class="photo-info">
-              ${photo.title ? `<div class="photo-title">${photo.title}</div>` : ''}
-              ${photo.family_slug ? `<div class="photo-family">${formatFamilyName(photo.family_slug)}</div>` : ''}
-            </div>
+            <img src="${photo.image_url}" alt="" onload="window.print(); window.close();" />
           </div>
         </body>
       </html>
